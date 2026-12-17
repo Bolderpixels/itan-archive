@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ìtàn Archive</title>
+<meta name="description" content="Ìtàn Archive, the photographic gallery of Tobi Bello. Walk the exhibition and collect limited edition prints.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="#/" aria-label="Ìtàn Archive, home">ÌTÀN<br>ARCHIVE</a>
+  <nav>
+    <a href="#/index">Index</a>
+    <a href="#/shop" id="navShop">Shop</a>
+    <a href="#/info">Info</a>
+    <a href="#/exhibitions">Exhibitions</a>
+    <a href="#/help" id="navHelp">Help</a>
+  </nav>
+  <div class="tools">
+    <button class="search-pill" data-open="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+    <select id="currency" aria-label="Currency"><option>GBP</option><option>USD</option><option>EUR</option><option>NGN</option></select>
+    <button id="theme" aria-label="Turn the lights on or off"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+    <button data-open="savedPanel" aria-label="Saved prints"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><i id="savedCount" hidden></i></button>
+    <button data-open="bag" aria-label="Your bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="bagCount">0</span></button>
+  </div>
+</header>
+
+<main>
+  <section id="home" hidden>
+    <div class="toggle" id="toggle"><button data-view="gallery">Gallery</button><button data-view="list">List</button></div>
+    <div id="walk">
+      <div id="canvas"></div>
+      <div class="now">
+        <p class="mono">You are walking past</p>
+        <h1 id="nowTitle">Àjé</h1>
+        <a id="enter" class="mono" href="#/shop">Enter the collection →</a>
+      </div>
+      <div class="controls">
+        <div class="arrows"><button data-step="-1" aria-label="Previous photograph">←</button><button data-step="1" aria-label="Next photograph">→</button></div>
+        <p class="mono" id="hint">Scroll or drag to walk round<br>Click a photograph to look closer</p>
+      </div>
+    </div>
+    <div id="list" hidden></div>
+  </section>
+  <section id="page" hidden></section>
+  <p id="loading" class="mono">Opening the gallery…</p>
+</main>
+
+<div id="tip" class="tip" hidden></div>
+<div id="scrim"></div>
+
+<aside class="drawer" id="bag" aria-label="Your bag">
+  <header><div><h2>Your bag</h2><p class="mono" id="bagSub"></p></div><button data-close aria-label="Close">×</button></header>
+  <div class="drawer-body" id="bagLines"></div>
+  <footer id="bagFoot">
+    <div class="total"><span class="mono">Subtotal</span><span class="serif" id="subtotal"></span></div>
+    <p class="mono">Delivery and duties are confirmed with your order.</p>
+    <button class="solid mono" id="checkout">Go to checkout</button>
+    <div id="checkoutBox" hidden>
+      <p class="serif">Copy your order and send it to us on Instagram. No payment is taken on this site.</p>
+      <textarea id="order" rows="5" readonly aria-label="Your order"></textarea>
+      <div class="row"><button class="mono outline" id="copy">Copy order</button><a class="mono outline" href="https://ig.me/m/itan.archive" target="_blank" rel="noopener">Open Instagram</a></div>
+      <p class="mono" id="copied" role="status"></p>
+    </div>
+    <button class="mono link" data-close>Keep looking</button>
+  </footer>
+</aside>
+
+<aside class="drawer" id="savedPanel" aria-label="Saved prints">
+  <header><div><h2>Saved</h2></div><button data-close aria-label="Close">×</button></header>
+  <div class="drawer-body" id="savedLines"></div>
+</aside>
+
+<div class="modal search" id="search" role="dialog" aria-label="Search">
+  <input id="q" type="search" placeholder="Search the archive" autocomplete="off">
+  <div id="results"></div>
+</div>
+
+<div class="modal room" id="room" role="dialog" aria-label="View in room">
+  <header><h2>View in room</h2><button data-close aria-label="Close">×</button></header>
+  <div class="scene-box">
+    <div class="scene" id="scene">
+      <img class="scene-photo" id="roomPhoto" alt="">
+      <div class="framed hung" id="roomFrame"><img id="roomImg" alt="The print hung on the wall"></div>
+    </div>
+  </div>
+  <div class="room-bar">
+    <div class="room-thumbs" id="roomThumbs"></div>
+    <div class="room-choices" id="roomChoices"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
