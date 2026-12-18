@@ -181,12 +181,13 @@ legend { margin-bottom: 8px; }
 #results small { display: block; }
 #results p { padding: 20px; }
 
-.room { top: 50%; translate: -50% -50%; width: min(1100px, 96vw); max-height: 94vh; overflow: auto; }
+.room { top: 50%; translate: -50% -50%; width: min(1100px, 96vw); max-height: 94vh; max-height: 94dvh; overflow: auto; }
 .room > header { display: flex; justify-content: space-between; align-items: center; padding: 10px 18px; }
 .room h2 { font-size: 20px; }
-.scene-box { display: flex; justify-content: center; background: var(--bg); }
-.scene { position: relative; container-type: inline-size; width: min(100%, calc((94vh - 200px) * var(--ar, 1.5))); overflow: hidden; }
-.scene-photo { width: 100%; height: 100%; object-fit: cover; }
+.scene-box { display: block; background: var(--bg); }
+.scene { position: relative; container-type: inline-size; margin: 0 auto; width: min(100%, calc((94vh - 200px) * var(--ar, 1.5))); width: min(100%, calc((94dvh - 200px) * var(--ar, 1.5))); overflow: hidden; }
+/* the photo sets the scene's height itself; iOS Safari collapses a box sized only by aspect-ratio */
+.scene-photo { display: block; width: 100%; height: auto; }
 /* --in is one inch on this wall, so frames and shadows stay true to size */
 .framed.hung { position: absolute; translate: -50% 0; transition: none;
   box-shadow: calc(var(--in) * .25) calc(var(--in) * .5) calc(var(--in) * .7) rgb(35 30 25 / .28),
