@@ -19,7 +19,7 @@ window.ITAN = {
       'My work draws from my heritage, personal experiences, imagination and curiosity about the world around me. I find inspiration in everyday life, human emotions, cultural traditions, the beauty of nature and the things we often pass by without noticing.',
       'Through photography, I explore African identity, cultural heritage, human connection, conceptual storytelling, fashion and the natural world. I am drawn to images that feel like memories, photographs that carry emotion and compositions that exist somewhere between reality and imagination.',
       'ÌTÀN, a Yoruba word meaning story or history, is an extension of who I am. It brings together the storyteller I was as a child, the artistic influences I inherited from my father, the cultural memories my grandmother passed down to me and the artist I continue to become.',
-      'In many ways, I am still doing what I did as a child — telling stories.',
+      'In many ways, I am still doing what I did as a child, telling stories.',
       'Only now, light is my ink, and the world is my canvas.',
     ],
   },
