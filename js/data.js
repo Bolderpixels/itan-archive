@@ -6,6 +6,24 @@ window.ITAN = {
   artist: 'Tobi Bello',
   instagram: 'https://www.instagram.com/itan.archive',
 
+  // The artist's story on the Info page, one entry per paragraph.
+  about: {
+    photo: 'images/web/artist.jpg',
+    story: [
+      'Before I became a photographer, I was a storyteller.',
+      'I grew up listening to my grandmother tell stories about our heritage, the old Oyo Empire and the remarkable creativity that existed within it. Stories of artisans, dancers, carvers and people whose talents became an expression of their culture and identity. Through her stories, I developed an appreciation for the beauty of my Yoruba heritage and the importance of preserving it.',
+      'My father was an artist and a photographer. Some of my earliest memories are of being carried on his shoulders while he painted, watching him work, and observing how he photographed nature, family occasions and the places we visited. He saw the creative side of me long before I fully understood it myself.',
+      'Growing up, I drew, painted and wrote stories. I could narrate an entire movie to my friends, bringing characters and scenes to life through words and imagination. Creativity was never something I consciously decided to pursue; it was simply how I experienced the world.',
+      'Photography eventually became another language through which I could tell those stories.',
+      'I am Abdulrahman Oluwatobi Bello, professionally known as Tobi Bello, a Nigerian-born visual artist and photographer based in the United Kingdom.',
+      'My work draws from my heritage, personal experiences, imagination and curiosity about the world around me. I find inspiration in everyday life, human emotions, cultural traditions, the beauty of nature and the things we often pass by without noticing.',
+      'Through photography, I explore African identity, cultural heritage, human connection, conceptual storytelling, fashion and the natural world. I am drawn to images that feel like memories, photographs that carry emotion and compositions that exist somewhere between reality and imagination.',
+      'ÌTÀN, a Yoruba word meaning story or history, is an extension of who I am. It brings together the storyteller I was as a child, the artistic influences I inherited from my father, the cultural memories my grandmother passed down to me and the artist I continue to become.',
+      'In many ways, I am still doing what I did as a child — telling stories.',
+      'Only now, light is my ink, and the world is my canvas.',
+    ],
+  },
+
   // PLACEHOLDER PRICES (in GBP). Replace with your real ones.
   pricing: {
     base: 60,

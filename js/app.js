@@ -144,10 +144,12 @@ const pages = {
     <div class="rooms">${data.series.map((s) => `<article><a href="#/series/${s.id}"><img src="${thumb(worksIn(s.id)[0])}" alt=""></a>
       <h2>${esc(s.title)}</h2><p class="serif it">${esc(s.short)}</p>
       <p><button class="mono link" data-walk="${s.id}">Walk to it in the gallery →</button></p></article>`).join('')}</div></div>`,
-  info: () => `<div class="wrap narrow"><h1>Ìtàn Archive</h1>
-    <p class="lead serif">The gallery of ${esc(data.artist)}, a photographic artist in Manchester, UK.</p>
-    <p class="serif big">Exploring culture, identity, wildlife and the natural world.</p>
-    <p class="serif">Follow the work as it is made on <a href="${data.instagram}" target="_blank" rel="noopener">Instagram, @itan.archive</a>.</p></div>`,
+  info: () => `<div class="wrap about">
+    <img src="${data.about.photo}" alt="${esc(data.artist)}">
+    <div><h1>My Story</h1>
+    <p class="lead serif">${esc(data.artist)}, visual artist and photographer in Manchester, UK.</p>
+    ${data.about.story.map((p) => `<p class="serif">${esc(p)}</p>`).join('')}
+    <p class="serif">Follow the work as it is made on <a href="${data.instagram}" target="_blank" rel="noopener">Instagram, @itan.archive</a>.</p></div></div>`,
   help: () => `<div class="wrap narrow"><h1>Help</h1>
     ${acc('How do I order?', 'Add prints to your bag, choose “Go to checkout”, then send us the order as a message on Instagram. We confirm the total and payment with you there.')}
     ${acc('Paper &amp; sizes', 'Prints come on matte, deluxe fine art or cotton rag paper, from A3 up to A0.')}
