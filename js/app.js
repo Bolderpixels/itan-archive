@@ -160,6 +160,18 @@ const pages = {
       <h2 class="a-sel mono">Selected projects</h2>
       <ul class="a-list">${data.series.map((s, i) => `<li><a href="#/series/${s.id}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${esc(s.title)}</b><i class="serif">${esc(s.short || s.subtitle)}</i><img src="${thumb(worksIn(s.id)[0])}" alt=""></a></li>`).join('')}</ul>
     </div></div>`,
+  ar: (id) => {
+    const [, , , size = 'a3', frame = 'none'] = location.hash.split('/');
+    const w = workOf(id);
+    if (!w) return pages.shop();
+    return `<div class="wrap narrow ar-land">
+      <img src="${thumb(w)}" alt="${esc(w.title)}">
+      <h1>See it on your wall</h1>
+      <p class="serif">${esc(w.title)}, at its real size. Point your camera at a wall and tap to place it.</p>
+      <button class="btn-ar" data-arlaunch="${w.id}" data-size="${esc(size)}" data-frame="${esc(frame)}">Place it on my wall</button>
+      <p class="serif ar-note" id="arNote"></p>
+      <p><a class="mono link" href="#/work/${w.id}">← Back to the print</a></p></div>`;
+  },
   help: () => `<div class="wrap narrow"><h1>Help</h1>
     ${acc('How do I order?', 'Add prints to your bag, choose “Go to checkout”, then send us the order as a message on Instagram. We confirm the total and payment with you there.')}
     ${acc('Paper &amp; sizes', 'Prints come on matte, deluxe fine art or cotton rag paper, from A3 up to A0.')}
@@ -293,17 +305,18 @@ function renderRoom() {
     data-group="${g}" data-opt="${o.id}" aria-pressed="${o.id === choice[g]}">${esc(g === 'size' ? o.id.toUpperCase() : o.name)}</button>`).join('')}</div>`).join('');
 }
 
+async function startAR(w, sizeId, frameId) {
+  const { launchAR } = await import('./ar.js');
+  const probe = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = full(w); });
+  const ratio = probe ? probe.naturalWidth / probe.naturalHeight : 0.75;
+  const size = optionOf('size', sizeId);
+  const widthIn = Math.min(size.w, size.h * ratio);
+  await launchAR({ src: full(w), widthIn, heightIn: widthIn / ratio, frame: frameId });
+}
+
 async function openRoom(w) {
   if (matchMedia('(pointer: coarse)').matches) {   // phones and tablets: straight into AR
-    try {
-      const { launchAR } = await import('./ar.js');
-      const probe = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = full(w); });
-      const ratio = probe ? probe.naturalWidth / probe.naturalHeight : 0.75;
-      const size = optionOf('size', choice.size);
-      const widthIn = Math.min(size.w, size.h * ratio);
-      await launchAR({ src: full(w), widthIn, heightIn: widthIn / ratio, frame: choice.frame });
-      return;
-    } catch (e) { /* no AR here: fall through to the room photos */ }
+    try { await startAR(w, choice.size, choice.frame); return; } catch (e) { /* no AR here: fall through to the room photos */ }
     return showPhotoRoom(w);
   }
   roomWork = w;
@@ -311,7 +324,8 @@ async function openRoom(w) {
   $('#arQr').innerHTML = '';
   try {
     const { qrSvg } = await import('./ar.js');
-    $('#arQr').innerHTML = await qrSvg(location.href);
+    // the code opens a page made for AR, with this print, size and frame, like the reference
+    $('#arQr').innerHTML = await qrSvg(`${location.origin}${location.pathname}#/ar/${w.id}/${choice.size}/${choice.frame}`);
   } catch (e) { $('#arQr').textContent = location.href; }
 }
 
@@ -444,6 +458,11 @@ document.addEventListener('click', (e) => {
   else if (d.save) toggleSave(d.save);
   else if (d.unsave) toggleSave(d.unsave);
   else if (d.room) openRoom(workOf(d.room));
+  else if (d.arlaunch) {
+    const note = $('#arNote'); note.textContent = 'Opening the camera…';
+    startAR(workOf(d.arlaunch), d.size, d.frame).then(() => { note.textContent = ''; })
+      .catch(() => { note.textContent = 'This phone cannot place it on a wall. You need an iPhone, or an Android phone with ARCore.'; });
+  }
   else if ('photoroom' in d) showPhotoRoom(roomWork);
   else if (d.scene) { roomId = d.scene; renderRoom(); }
   else if (d.walk) {

@@ -146,8 +146,10 @@ export async function launchAR(opts) {
     viewer.setAttribute('ar-modes', 'webxr scene-viewer quick-look');
     viewer.setAttribute('ar-placement', 'wall');
     viewer.setAttribute('ar-scale', 'fixed');
+    viewer.setAttribute('loading', 'eager');
+    viewer.setAttribute('reveal', 'auto');
     viewer.setAttribute('alt', 'The print on your wall');
-    viewer.style.cssText = 'position:fixed;left:-9999px;width:300px;height:300px;';
+    viewer.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
     document.body.appendChild(viewer);
   }
   const loaded = new Promise((res) => viewer.addEventListener('load', res, { once: true }));
