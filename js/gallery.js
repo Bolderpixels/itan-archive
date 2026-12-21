@@ -152,11 +152,17 @@ export function createGallery(container, data, hooks) {
 
   /* ---------- hanging ---------- */
   // Everything hangs on the outer wall, each piece in its own arch of light.
-  const outer = [];
+  // Each collection starts with its text card on the outer wall; its pictures alternate between the
+  // outer wall and the inner wall, so there is art on both sides of the hall like the reference.
+  const outer = [], inner = [];
+  let slot = 0;
   data.series.forEach((series) => {
-    outer.push({ type: 'text', series });
-    data.works.filter((w) => w.series === series.id).forEach((work) => outer.push({ type: 'work', work, series }));
+    outer.push({ type: 'text', series, slot: slot++ });
+    data.works.filter((w) => w.series === series.id).forEach((work, i) => {
+      (i % 3 === 1 ? inner : outer).push({ type: 'work', work, series, slot: slot++ });
+    });
   });
+  const SLOTS = slot;
 
   const loader = new THREE.TextureLoader();
   const clickable = [];
@@ -165,7 +171,7 @@ export function createGallery(container, data, hooks) {
   function hang(list, isOuter, offset) {
     list.forEach((entry, i) => {
       // s = distance walked (angle). Walking goes towards negative theta, so the centre stays on the left.
-      const s = ((i + offset) / list.length) * Math.PI * 2;
+      const s = ((entry.slot + offset) / SLOTS) * Math.PI * 2;
       const theta = -s;
       const r = isOuter ? RO - 0.07 : RI + 0.07;
       const group = new THREE.Group();
@@ -223,6 +229,7 @@ export function createGallery(container, data, hooks) {
     });
   }
   hang(outer, true, 0);
+  hang(inner, false, 0);
 
   /* ---------- camera ---------- */
   const TAU = Math.PI * 2;
@@ -233,6 +240,8 @@ export function createGallery(container, data, hooks) {
   let pointer = { x: 0, y: 0 };
   let running = false;
   let lastSeries = null;
+  let introStart = 0;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function focusPose(item) {
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -262,6 +271,8 @@ export function createGallery(container, data, hooks) {
     walkTarget += delta;
   }
   function step(dir) {
+    // from the hall, the arrows glide one picture along the wall, slowly, without stopping to focus
+    if (!focused) { walk(dir * (TAU / SLOTS)); return; }
     const works = items.filter((i) => i.type === 'work').sort((a, b) => a.s - b.s);
     const n = works.length;
     let index;
@@ -281,7 +292,12 @@ export function createGallery(container, data, hooks) {
     if (!running) return;
     requestAnimationFrame(frame);
     const goal = focused ? focusPose(focused) : { s: walkTarget, r: RP, phi: WALK_PHI, y: EYE };
-    const k = 0.075;
+    const k = focused || state.focusEase ? 0.075 : 0.028;
+    state.focusEase = focused ? 1 : (Math.abs(state.r - RP) > 0.05 ? 1 : 0);
+    if (!introStart) introStart = performance.now();
+    const intro = reducedMotion ? 1 : Math.min(1, (performance.now() - introStart) / 7500);
+    const z = 0.7 + 0.3 * (1 - Math.pow(1 - intro, 3));
+    if (Math.abs(camera.zoom - z) > 0.0005) { camera.zoom = z; camera.updateProjectionMatrix(); }
     state.s += (goal.s - state.s) * k;
     state.r += (goal.r - state.r) * k;
     state.phi += (goal.phi - state.phi) * k;
