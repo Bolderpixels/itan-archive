@@ -24,6 +24,7 @@ let saved = store.get('saved', []).filter(workOf);
 let view = store.get('view', 'gallery');
 let sview = store.get('sview', 'line');   // collection page: 'line' (the clothesline) or 'grid'
 let lineView = null;
+let aboutView = null;
 const lineAt = {};                         // which sheet was in the middle when a piece was opened
 
 const money = (gbp) => {
@@ -147,12 +148,18 @@ const pages = {
     <div class="rooms">${data.series.map((s) => `<article><a href="#/series/${s.id}"><img src="${thumb(worksIn(s.id)[0])}" alt=""></a>
       <h2>${esc(s.title)}</h2><p class="serif it">${esc(s.short)}</p>
       <p><button class="mono link" data-walk="${s.id}">Walk to it in the gallery →</button></p></article>`).join('')}</div></div>`,
-  info: () => `<div class="wrap about">
-    <img src="${data.about.photo}" alt="${esc(data.artist)}">
-    <div><h1>My Story</h1>
-    <p class="lead serif">${esc(data.artist)}, visual artist and photographer in Manchester, UK.</p>
-    ${data.about.story.map((p) => `<p class="serif">${esc(p)}</p>`).join('')}
-    <p class="serif">Follow the work as it is made on <a href="${data.instagram}" target="_blank" rel="noopener">Instagram, @itan.archive</a>.</p></div></div>`,
+  info: () => `<div class="about2">
+    <section class="a-hero"><h1 class="a-name"><span>“Ìtàn”</span><span>Tobi Bello</span></h1>
+      <div class="a-stage" id="aboutStage"><img src="${data.about.photo}" alt="${esc(data.artist)}"></div></section>
+    <div class="a-body">
+      <p class="lead serif">${esc(data.artist)}, visual artist and photographer in Manchester, UK.</p>
+      ${data.about.story.map((p) => `<p class="serif">${esc(p)}</p>`).join('')}
+      <div class="a-social"><span class="mono">Follow the work</span>
+        <a href="${data.instagram}" target="_blank" rel="noopener" aria-label="Instagram, @itan.archive"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" class="dot"/></svg></a>
+        <a href="#/" aria-label="Walk the gallery"><svg viewBox="0 0 24 24"><path d="M4 20V10a8 8 0 0 1 16 0v10M9 20v-8a3 3 0 0 1 6 0v8"/></svg></a></div>
+      <h2 class="a-sel mono">Selected projects</h2>
+      <ul class="a-list">${data.series.map((s, i) => `<li><a href="#/series/${s.id}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${esc(s.title)}</b><i class="serif">${esc(s.short || s.subtitle)}</i><img src="${thumb(worksIn(s.id)[0])}" alt=""></a></li>`).join('')}</ul>
+    </div></div>`,
   help: () => `<div class="wrap narrow"><h1>Help</h1>
     ${acc('How do I order?', 'Add prints to your bag, choose “Go to checkout”, then send us the order as a message on Instagram. We confirm the total and payment with you there.')}
     ${acc('Paper &amp; sizes', 'Prints come on matte, deluxe fine art or cotton rag paper, from A3 up to A0.')}
@@ -337,11 +344,18 @@ function route() {
     gallery?.stop();
     lineView?.destroy();
     lineView = null;
+    aboutView?.destroy();
+    aboutView = null;
     $('#page').classList.remove('line-mode');
     const work = name === 'work' && workOf(id);
     if (name === 'series' && seriesOf(id) && sview === 'line') renderLine(seriesOf(id));
     else $('#page').innerHTML = work ? workPage(work) : (pages[name] || pages.shop)(id);
     syncChoice();
+    if (name === 'info') {
+      import('./about.js').then(({ mountAbout }) => mountAbout($('#aboutStage'), data.about.photo))
+        .then((v) => { if (location.hash.startsWith('#/info')) { aboutView = v; $('#aboutStage').classList.add('live'); } else v.destroy(); })
+        .catch(() => {});
+    }
     window.scrollTo(0, 0);
   }
   const work = name === 'work' && workOf(id);

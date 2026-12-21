@@ -1,9 +1,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const RI = 10, RO = 15.2, RP = 11.95;   // inner wall, outer wall, walking radius
+const RI = 10, RO = 15.2, RP = 12.2;   // inner wall, outer wall, walking radius
 const HEIGHT = 5.6, EYE = 2.05;
 const PIC_H = 2.8, PIC_Y = 2.5;
-const WALK_PHI = 0.06;                  // slight turn towards the outer wall
+const WALK_PHI = 0.34;                  // slight turn towards the outer wall
 
 export function createGallery(container, data, hooks) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -369,7 +369,7 @@ export function createGallery(container, data, hooks) {
     if (!w || !h) return;
     renderer.setSize(w, h);
     camera.aspect = w / h;
-    camera.fov = w / h < 0.8 ? 76 : 62;
+    camera.fov = w / h < 0.8 ? 80 : 72;
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(container);
