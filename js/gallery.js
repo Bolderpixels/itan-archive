@@ -1,9 +1,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const RI = 10, RO = 15.2, RP = 12.2;   // inner wall, outer wall, walking radius
+const RI = 6.6, RO = 10.8, RP = 8.4;   // inner wall, outer wall, walking radius
 const HEIGHT = 5.6, EYE = 2.05;
-const PIC_H = 2.8, PIC_Y = 2.5;
-const WALK_PHI = 0.34;                  // slight turn towards the outer wall
+const PIC_H = 2.3, PIC_Y = 2.3;
+const WALK_PHI = 0.16;                  // slight turn towards the outer wall
 
 export function createGallery(container, data, hooks) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -84,11 +84,11 @@ export function createGallery(container, data, hooks) {
   shadowCanvas.width = shadowCanvas.height = 256;
   {
     const g = shadowCanvas.getContext('2d');
-    g.shadowColor = 'rgba(0,0,0,.28)';
-    g.shadowBlur = 26;
+    g.shadowColor = 'rgba(0,0,0,.16)';
+    g.shadowBlur = 20;
     g.shadowOffsetY = 1000 + 8;
     g.fillStyle = '#000';
-    g.fillRect(34, 34 - 1000, 188, 188);
+    g.fillRect(40, 40 - 1000, 176, 176);
   }
   const shadowMat = basic({ map: canvasTexture(shadowCanvas), transparent: true, depthWrite: false });
 
@@ -203,8 +203,8 @@ export function createGallery(container, data, hooks) {
         item.width = w;
         glow.scale.set(w + 1.9, h + 2.5, 1);
         pic.scale.set(w, h, 1);
-        mount.scale.set(w + 0.09, h + 0.09, 1);
-        shadow.scale.set((w + 0.09) * 1.36, (h + 0.09) * 1.36, 1);
+        mount.scale.set(w + 0.02, h + 0.02, 1);
+        shadow.scale.set((w + 0.02) * 1.22, (h + 0.02) * 1.22, 1);
         label.position.set(-w / 2 + 0.725, PIC_Y - h / 2 - 0.32, 0.03);
       };
       size(PIC_H * 0.75, PIC_H);
@@ -227,8 +227,8 @@ export function createGallery(container, data, hooks) {
   /* ---------- camera ---------- */
   const TAU = Math.PI * 2;
   const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  const state = { s: -0.25, r: RP, phi: WALK_PHI, y: EYE };
-  let walkTarget = -0.25;
+  const state = { s: -0.42, r: RP, phi: WALK_PHI, y: EYE };
+  let walkTarget = -0.42;
   let focused = null;
   let pointer = { x: 0, y: 0 };
   let running = false;
