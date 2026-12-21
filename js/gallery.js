@@ -33,19 +33,42 @@ export function createGallery(container, data, hooks) {
     g.fillRect(0, 0, 4, 256);
     return canvasTexture(c);
   }
+  // the soft arched pool of light each picture hangs in
+  function glowTexture(dark) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 384;
+    const g = c.getContext('2d');
+    g.shadowColor = dark ? 'rgba(255,250,240,.16)' : '#ffffff';
+    g.shadowBlur = 34;
+    g.fillStyle = dark ? 'rgba(255,250,240,.07)' : '#fffefb';
+    g.beginPath();
+    g.moveTo(48, 350);
+    g.lineTo(48, 128);
+    g.arc(128, 128, 80, Math.PI, 0);
+    g.lineTo(208, 350);
+    g.closePath();
+    g.fill();
+    return canvasTexture(c);
+  }
+  const glowMat = basic({ transparent: true, depthWrite: false });
+  const glowGeo = new THREE.PlaneGeometry(1, 1);
+
   const room = [];
   function buildRoom(dark) {
     room.splice(0).forEach((m) => { scene.remove(m); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); });
     const wallStops = dark
-      ? [[0, '#141413'], [0.3, '#262523'], [0.94, '#1f1e1d'], [1, '#121211']]
-      : [[0, '#dddcd6'], [0.28, '#f4f3ee'], [0.93, '#eeede8'], [1, '#e2e1dc']];
+      ? [[0, '#141413'], [0.3, '#232220'], [0.94, '#1d1c1b'], [1, '#121211']]
+      : [[0, '#dcdbd5'], [0.28, '#efeeea'], [0.93, '#eae9e4'], [1, '#dfded9']];
+    glowMat.map?.dispose();
+    glowMat.map = glowTexture(dark);
+    glowMat.needsUpdate = true;
     const add = (mesh) => { scene.add(mesh); room.push(mesh); return mesh; };
 
     for (const [r, side] of [[RO, THREE.BackSide], [RI, THREE.FrontSide]]) {
       const m = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, HEIGHT, 192, 1, true), basic({ map: gradient(wallStops), side })));
       m.position.y = HEIGHT / 2;
     }
-    const floor = add(new THREE.Mesh(new THREE.RingGeometry(RI, RO, 192), basic({ color: dark ? '#1a1918' : '#d3d2ce' })));
+    const floor = add(new THREE.Mesh(new THREE.RingGeometry(RI, RO, 192), basic({ color: dark ? '#1a1918' : '#dad9d4' })));
     floor.rotation.x = -Math.PI / 2;
     const ceil = add(new THREE.Mesh(new THREE.RingGeometry(RI, RO, 192), basic({ color: dark ? '#0f0f0e' : '#e4e3de' })));
     ceil.rotation.x = Math.PI / 2;
@@ -71,6 +94,8 @@ export function createGallery(container, data, hooks) {
 
   /* ---------- labels and wall text ---------- */
   let ink = '#1b1a17';
+  let dark = false;
+  const DISPLAY = '"kon-tiki-aloha-jf", "Londrina Solid", "Oswald", sans-serif';
   const labels = [];
   function wrap(g, text, x, y, maxW, lh) {
     let line = '';
@@ -88,19 +113,22 @@ export function createGallery(container, data, hooks) {
     const { canvas, kind, work, series } = entry;
     const g = canvas.getContext('2d');
     g.clearRect(0, 0, canvas.width, canvas.height);
+    // plaques and wall text sit on small cards, like a gallery label
+    g.fillStyle = kind === 'label' ? (dark ? '#262522' : '#fbfaf7') : (dark ? '#232220' : '#e8e7e2');
+    g.fillRect(0, 0, canvas.width, canvas.height);
     g.fillStyle = ink;
     if (kind === 'label') {
-      g.font = '400 46px "EB Garamond", serif';
-      g.fillText(data.artist, 0, 52);
-      g.font = 'italic 400 46px "EB Garamond", serif';
-      g.fillText(work.title, 0, 104);
+      g.font = '400 40px "EB Garamond", serif';
+      g.fillText(data.artist, 22, 50);
+      g.font = 'italic 400 40px "EB Garamond", serif';
+      g.fillText(work.title, 22, 98);
       g.globalAlpha = 0.55;
-      g.font = '400 24px "IBM Plex Mono", monospace';
-      g.fillText(series.title.toUpperCase(), 0, 152);
+      g.font = '400 22px "IBM Plex Mono", monospace';
+      g.fillText(series.title.toUpperCase(), 22, 144);
       g.globalAlpha = 1;
     } else {
-      g.font = '600 104px "Oswald", sans-serif';
-      let y = wrap(g, series.title.toUpperCase(), 40, 140, canvas.width - 80, 116);
+      g.font = `400 112px ${DISPLAY}`;
+      let y = wrap(g, series.title.toUpperCase(), 40, 140, canvas.width - 80, 112);
       g.font = 'italic 400 42px "EB Garamond", serif';
       y = wrap(g, series.subtitle, 40, y - 30, canvas.width - 80, 50);
       g.font = '400 36px "EB Garamond", serif';
@@ -119,16 +147,15 @@ export function createGallery(container, data, hooks) {
     const entry = { kind, canvas, texture, ...extra };
     labels.push(entry);
     drawLabel(entry);
-    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic({ map: texture, transparent: true, depthWrite: false }));
+    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic({ map: texture }));
   }
 
   /* ---------- hanging ---------- */
-  // Every third work goes on the inner wall so there is art on both sides.
-  const outer = [], inner = [];
+  // Everything hangs on the outer wall, each piece in its own arch of light.
+  const outer = [];
   data.series.forEach((series) => {
-    const works = data.works.filter((w) => w.series === series.id);
     outer.push({ type: 'text', series });
-    works.forEach((work, i) => (i % 3 === 2 ? inner : outer).push({ type: 'work', work, series }));
+    data.works.filter((w) => w.series === series.id).forEach((work) => outer.push({ type: 'work', work, series }));
   });
 
   const loader = new THREE.TextureLoader();
@@ -148,7 +175,12 @@ export function createGallery(container, data, hooks) {
       const item = { ...entry, s, isOuter, group, width: PIC_H * 0.75 };
       items.push(item);
 
+      const glow = new THREE.Mesh(glowGeo, glowMat);
+      glow.position.set(0, PIC_Y + 0.35, 0.006);
+      group.add(glow);
+
       if (entry.type === 'text') {
+        glow.scale.set(3.9, 5.2, 1);
         const card = textPlane('text', 700, 960, 1.9, 1.9 * 960 / 700, { series: entry.series });
         card.position.set(0, PIC_Y, 0.02);
         card.userData.item = item;
@@ -169,6 +201,7 @@ export function createGallery(container, data, hooks) {
       const label = textPlane('label', 640, 180, 1.45, 1.45 * 180 / 640, { work: entry.work, series: entry.series });
       const size = (w, h) => {
         item.width = w;
+        glow.scale.set(w + 1.9, h + 2.5, 1);
         pic.scale.set(w, h, 1);
         mount.scale.set(w + 0.09, h + 0.09, 1);
         shadow.scale.set((w + 0.09) * 1.36, (h + 0.09) * 1.36, 1);
@@ -190,7 +223,6 @@ export function createGallery(container, data, hooks) {
     });
   }
   hang(outer, true, 0);
-  hang(inner, false, 0.5);
 
   /* ---------- camera ---------- */
   const TAU = Math.PI * 2;
@@ -342,7 +374,8 @@ export function createGallery(container, data, hooks) {
   }
   new ResizeObserver(resize).observe(container);
 
-  function setDark(dark) {
+  function setDark(isDark) {
+    dark = isDark;
     ink = dark ? '#eceae3' : '#1b1a17';
     buildRoom(dark);
     labels.forEach(drawLabel);
@@ -350,7 +383,9 @@ export function createGallery(container, data, hooks) {
 
   setDark(document.documentElement.dataset.theme === 'dark');
   resize();
-  document.fonts.ready.then(() => labels.forEach(drawLabel));
+  const redraw = () => labels.forEach(drawLabel);
+  document.fonts.ready.then(redraw);
+  document.fonts.load(`400 40px ${DISPLAY}`).then(redraw, () => {});
 
   return {
     start() { if (!running) { running = true; resize(); frame(); } },

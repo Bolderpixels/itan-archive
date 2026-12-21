@@ -7,7 +7,8 @@
 <meta name="description" content="Ìtàn Archive, the photographic gallery of Tobi Bello. Walk the exhibition and collect limited edition prints.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Londrina+Solid&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://use.typekit.net/uns4vcl.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -79,6 +80,15 @@
 <div class="modal search" id="search" role="dialog" aria-label="Search">
   <input id="q" type="search" placeholder="Search the archive" autocomplete="off">
   <div id="results"></div>
+</div>
+
+<div class="modal ar" id="ar" role="dialog" aria-label="See it on your wall">
+  <h2>See it on your wall</h2>
+  <p class="serif">Scan this with your phone's camera. The print opens at its real size, ready to place.</p>
+  <div class="qr" id="arQr" role="img" aria-label="QR code for this print"></div>
+  <p class="serif sub">iPhone, or an Android phone with ARCore.</p>
+  <button class="btn" data-close>Close</button>
+  <button class="mono link" data-photoroom>Or try it in a room photo</button>
 </div>
 
 <div class="modal room" id="room" role="dialog" aria-label="View in room">

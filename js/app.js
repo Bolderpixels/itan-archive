@@ -22,6 +22,9 @@ if (!data.currencies[currency]) currency = 'GBP';
 let bag = store.get('bag', []).filter((i) => workOf(i.work));
 let saved = store.get('saved', []).filter(workOf);
 let view = store.get('view', 'gallery');
+let sview = store.get('sview', 'line');   // collection page: 'line' (the clothesline) or 'grid'
+let lineView = null;
+const lineAt = {};                         // which sheet was in the middle when a piece was opened
 
 const money = (gbp) => {
   const c = data.currencies[currency];
@@ -133,7 +136,7 @@ const pages = {
   shop: () => `<div class="wrap"><h1>${PORTFOLIO ? "Work" : "Shop the prints"}</h1>${data.series.map(seriesBlock).join('')}</div>`,
   series: (id) => {
     const s = seriesOf(id);
-    return s ? `<div class="wrap">${seriesBlock(s)}<p class="center"><a class="mono link" href="#/">← Back to the gallery</a></p></div>` : pages.shop();
+    return s ? `${sviewToggle()}<div class="wrap">${seriesBlock(s)}<p class="center"><a class="mono link" href="#/">← All collections</a></p></div>` : pages.shop();
   },
   index: () => `<div class="wrap"><h1>Index</h1><table class="index">
     <thead><tr class="mono"><th></th><th>Work</th><th>Series</th><th>Artist</th>${PORTFOLIO ? "" : "<th>From</th>"}</tr></thead>
@@ -158,6 +161,40 @@ const pages = {
     <p class="serif">Something else? <a href="${data.instagram}" target="_blank" rel="noopener">Message @itan.archive</a>.</p></div>`,
 };
 
+const sviewToggle = () => `<div class="toggle"><button data-sview="line" aria-pressed="${sview === 'line'}">Gallery</button><button data-sview="grid" aria-pressed="${sview === 'grid'}">List</button></div>`;
+
+function renderLine(s) {
+  const works = worksIn(s.id);
+  const first = s.story[0];
+  const blurb = first.length > 150 ? first.slice(0, 150).trimEnd() + ' …' : first;
+  $('#page').classList.add('line-mode');
+  $('#page').innerHTML = `<div class="clothesline">
+    ${sviewToggle()}
+    <div class="line-head"><a class="mono" href="#/">← All collections</a><h1>${esc(s.title)}</h1>
+      <p class="serif">${esc(blurb)} <button class="mono link" data-more="open">Read more +</button></p></div>
+    <svg class="line-string" aria-hidden="true"><path/></svg>
+    <div class="line-sheets"></div>
+    <div class="cl-foot">
+      <div class="line-left"><h2 class="line-cap"></h2><label class="sway mono"><span>Sway</span><input type="range" min="0" max="1" step="0.01" aria-label="Sway"></label></div>
+      <div class="line-count mono"></div>
+      <p class="mono line-hint">Tap the middle sheet to open</p>
+    </div>
+    <div class="line-story serif" hidden><div>
+      <h2>${esc(s.title)}</h2><p class="it">${esc(s.subtitle)}${s.year ? ' · ' + s.year : ''}</p>
+      ${s.story.map((p) => `<p>${esc(p)}</p>`).join('')}
+      ${s.credit ? `<p class="mono">${esc(s.credit)}</p>` : ''}
+      <button class="mono link" data-more="close">Close −</button></div></div>
+  </div>`;
+  const el = $(".clothesline");
+  import('./line.js').then(({ mountLine }) => {
+    if (!el.isConnected) return;
+    lineView = mountLine(el, {
+      works, thumb, startAt: lineAt[s.id] || 0,
+      onOpen: (work, rect) => { lineAt[s.id] = works.indexOf(work); hooks.onOpen(work, rect); },
+    });
+  });
+}
+
 const acc = (title, body) => `<details class="acc"><summary class="serif">${title}</summary><p class="serif">${body}</p></details>`;
 
 /* ---------- print page ---------- */
@@ -177,11 +214,11 @@ function workPage(w) {
     <div class="stage">
       <div class="art"><div class="framed frame-none" id="framed"><img id="mainImg" src="${full(w)}" alt="${esc(w.title)} by ${esc(data.artist)}"></div></div>
       <div class="stage-foot"><span class="mono">${worksIn(w.series).indexOf(w) + 1}/${worksIn(w.series).length}</span>
-        <button class="serif link" data-room="${w.id}">View in room</button>
+        <button class="serif room-btn" data-room="${w.id}"><span class="cube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></span>View in room</button>
         <button class="save" data-save="${w.id}" aria-pressed="${saved.includes(w.id)}" aria-label="Save this print"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div>
     </div>
     <div class="details">
-      <a class="mono link" href="#/">← Back to the gallery</a>
+      <a class="mono link" href="#/series/${s.id}">← ${esc(s.title)}</a>
       <h1>${esc(s.title)}</h1>
       <h3>${esc(w.title)}</h3>
       <p class="serif">${esc(s.story[0])} <a href="#/series/${s.id}">Read more</a></p>
@@ -249,7 +286,29 @@ function renderRoom() {
     data-group="${g}" data-opt="${o.id}" aria-pressed="${o.id === choice[g]}">${esc(g === 'size' ? o.id.toUpperCase() : o.name)}</button>`).join('')}</div>`).join('');
 }
 
-function openRoom(w) {
+async function openRoom(w) {
+  if (matchMedia('(pointer: coarse)').matches) {   // phones and tablets: straight into AR
+    try {
+      const { launchAR } = await import('./ar.js');
+      const probe = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = full(w); });
+      const ratio = probe ? probe.naturalWidth / probe.naturalHeight : 0.75;
+      const size = optionOf('size', choice.size);
+      const widthIn = Math.min(size.w, size.h * ratio);
+      await launchAR({ src: full(w), widthIn, heightIn: widthIn / ratio, frame: choice.frame });
+      return;
+    } catch (e) { /* no AR here: fall through to the room photos */ }
+    return showPhotoRoom(w);
+  }
+  roomWork = w;
+  openPanel('ar');
+  $('#arQr').innerHTML = '';
+  try {
+    const { qrSvg } = await import('./ar.js');
+    $('#arQr').innerHTML = await qrSvg(location.href);
+  } catch (e) { $('#arQr').textContent = location.href; }
+}
+
+function showPhotoRoom(w) {
   roomWork = w;
   const img = $('#roomImg');
   img.onload = renderRoom;
@@ -276,8 +335,12 @@ function route() {
     if (pendingSeries && gallery) { gallery.focusSeries(pendingSeries); pendingSeries = null; }
   } else {
     gallery?.stop();
+    lineView?.destroy();
+    lineView = null;
+    $('#page').classList.remove('line-mode');
     const work = name === 'work' && workOf(id);
-    $('#page').innerHTML = work ? workPage(work) : (pages[name] || pages.shop)(id);
+    if (name === 'series' && seriesOf(id) && sview === 'line') renderLine(seriesOf(id));
+    else $('#page').innerHTML = work ? workPage(work) : (pages[name] || pages.shop)(id);
     syncChoice();
     window.scrollTo(0, 0);
   }
@@ -356,6 +419,8 @@ document.addEventListener('click', (e) => {
   const d = t.dataset;
   if (d.href && !e.target.closest('a')) location.hash = d.href;
   else if (d.view) showView(d.view);
+  else if (d.sview) { sview = d.sview; store.set('sview', sview); route(); }
+  else if (d.more) { const box = $('.line-story'); if (box) box.hidden = d.more === 'close'; }
   else if (d.step) gallery?.step(Number(d.step));
   else if (d.open) { renderBag(); openPanel(d.open); if (d.open === 'search') { $('#q').value = ''; renderSearch(''); $('#q').focus(); } }
   else if ('close' in d) closePanels();
@@ -365,6 +430,7 @@ document.addEventListener('click', (e) => {
   else if (d.save) toggleSave(d.save);
   else if (d.unsave) toggleSave(d.unsave);
   else if (d.room) openRoom(workOf(d.room));
+  else if ('photoroom' in d) showPhotoRoom(roomWork);
   else if (d.scene) { roomId = d.scene; renderRoom(); }
   else if (d.walk) {
     view = 'gallery';
