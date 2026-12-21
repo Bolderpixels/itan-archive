@@ -241,6 +241,8 @@ export function createGallery(container, data, hooks) {
   let running = false;
   let lastSeries = null;
   let introStart = 0;
+  let lastInput = 0, lastTick = 0;
+  const DRIFT = 0.0085;   // radians a second: about one picture every thirty-five seconds
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function focusPose(item) {
@@ -267,6 +269,7 @@ export function createGallery(container, data, hooks) {
     hooks.onFocus(null);
   }
   function walk(delta) {
+    lastInput = performance.now();
     if (focused) unfocus();
     walkTarget += delta;
   }
@@ -295,8 +298,13 @@ export function createGallery(container, data, hooks) {
     const k = focused || state.focusEase ? 0.075 : 0.028;
     state.focusEase = focused ? 1 : (Math.abs(state.r - RP) > 0.05 ? 1 : 0);
     if (!introStart) introStart = performance.now();
-    const intro = reducedMotion ? 1 : Math.min(1, (performance.now() - introStart) / 7500);
-    const z = 0.7 + 0.3 * (1 - Math.pow(1 - intro, 3));
+    const nowMs = performance.now();
+    const dt = Math.min(0.1, (nowMs - (lastTick || nowMs)) / 1000);
+    lastTick = nowMs;
+    // keep walking the hall on its own, very slowly, until the visitor takes over
+    if (!reducedMotion && !focused && !document.hidden && nowMs - lastInput > 3500) walkTarget += dt * DRIFT;
+    const intro = reducedMotion ? 1 : Math.min(1, (nowMs - introStart) / 16000);
+    const z = 0.84 + 0.16 * (1 - Math.pow(1 - intro, 2));
     if (Math.abs(camera.zoom - z) > 0.0005) { camera.zoom = z; camera.updateProjectionMatrix(); }
     state.s += (goal.s - state.s) * k;
     state.r += (goal.r - state.r) * k;
