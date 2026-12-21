@@ -1,8 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const RI = 6.6, RO = 10.8, RP = 8.4;   // inner wall, outer wall, walking radius
-const HEIGHT = 5.6, EYE = 2.05;
-const PIC_H = 2.3, PIC_Y = 2.3;
+const RI = 6.6, RO = 14.2, RP = 9.4;   // inner wall, outer wall, walking radius
+const HEIGHT = 6.4, EYE = 2.1;
+const PIC_H = 2.7, PIC_Y = 2.55;
 const WALK_PHI = 0.16;                  // slight turn towards the outer wall
 
 export function createGallery(container, data, hooks) {
@@ -234,8 +234,8 @@ export function createGallery(container, data, hooks) {
   /* ---------- camera ---------- */
   const TAU = Math.PI * 2;
   const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  const state = { s: -0.42, r: RP, phi: WALK_PHI, y: EYE };
-  let walkTarget = -0.42;
+  const state = { s: -0.3, r: RP, phi: WALK_PHI, y: EYE };
+  let walkTarget = -0.3;
   let focused = null;
   let pointer = { x: 0, y: 0 };
   let running = false;
