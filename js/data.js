@@ -71,6 +71,18 @@ window.ITAN = {
 
   series: [
     {
+      id: 'showman',
+      title: 'The Greatest Showman',
+      subtitle: 'Adekunle Gold at Blue Note, London',
+      year: '2026',
+      short: 'There is an art to owning the stage.',
+      story: [
+        'There is an art to owning the stage, and Adekunle Gold embodies it effortlessly.',
+        'A moment in time, captured at Blue Note, London. A celebration of music, expression and the art of performance.',
+      ],
+      credit: 'Featuring @adekunlegold.',
+    },
+    {
       id: 'aje',
       title: 'Àjé',
       subtitle: 'Auntie Labake’s Good Day',
@@ -126,6 +138,17 @@ window.ITAN = {
 
   // id = photo file name in images/web and images/thumb
   works: [
+    { id: 'p5_1', series: 'showman', title: 'The Greatest Showman I' },
+    { id: 'p5_2', series: 'showman', title: 'The Greatest Showman II' },
+    { id: 'p5_3', series: 'showman', title: 'The Greatest Showman III' },
+    { id: 'p5_4', series: 'showman', title: 'The Greatest Showman IV' },
+    { id: 'p5_5', series: 'showman', title: 'The Greatest Showman V' },
+    { id: 'p5_6', series: 'showman', title: 'The Greatest Showman VI' },
+    { id: 'p5_7', series: 'showman', title: 'The Greatest Showman VII' },
+    { id: 'p5_8', series: 'showman', title: 'The Greatest Showman VIII' },
+    { id: 'p5_9', series: 'showman', title: 'The Greatest Showman IX' },
+    { id: 'p5_10', series: 'showman', title: 'The Greatest Showman X' },
+    { id: 'p5_11', series: 'showman', title: 'The Greatest Showman XI' },
     { id: 'p4_1', series: 'aje', title: 'Àjé I' },
     { id: 'p4_3', series: 'aje', title: 'Àjé II' },
     { id: 'p4_4', series: 'aje', title: 'Àjé III' },

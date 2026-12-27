@@ -1,11 +1,16 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const RI = 6.6, RO = 14.2, RP = 9.4;   // inner wall, outer wall, walking radius
+let RI, RO, RP;                          // inner wall, outer wall, walking radius (set from the number of pieces)
 const HEIGHT = 6.4, EYE = 2.1;
 const PIC_H = 2.7, PIC_Y = 2.55;
 const WALK_PHI = 0.16;                  // slight turn towards the outer wall
 
 export function createGallery(container, data, hooks) {
+  // the ring grows as projects are added, so pieces never crowd; the corridor keeps its width
+  RO = Math.max(14.2, (data.series.length + data.works.length) * 4.25 / (Math.PI * 2));
+  RI = RO - 7.6;
+  RP = RO - 4.8;
+  const shrink = 14.2 / RO;              // turns angles tuned for the small ring into the same distance
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(renderer.domElement);
@@ -234,8 +239,8 @@ export function createGallery(container, data, hooks) {
   /* ---------- camera ---------- */
   const TAU = Math.PI * 2;
   const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  const state = { s: -0.3, r: RP, phi: WALK_PHI, y: EYE };
-  let walkTarget = -0.3;
+  const state = { s: -0.3 * shrink, r: RP, phi: WALK_PHI, y: EYE };
+  let walkTarget = -0.3 * shrink;
   let focused = null;
   let pointer = { x: 0, y: 0 };
   let running = false;
@@ -302,7 +307,7 @@ export function createGallery(container, data, hooks) {
     const dt = Math.min(0.1, (nowMs - (lastTick || nowMs)) / 1000);
     lastTick = nowMs;
     // keep walking the hall on its own, very slowly, until the visitor takes over
-    if (!reducedMotion && !focused && !document.hidden && nowMs - lastInput > 3500) walkTarget += dt * DRIFT;
+    if (!reducedMotion && !focused && !document.hidden && nowMs - lastInput > 3500) walkTarget += dt * DRIFT * shrink;
     const intro = reducedMotion ? 1 : Math.min(1, (nowMs - introStart) / 16000);
     const z = 0.84 + 0.16 * (1 - Math.pow(1 - intro, 2));
     if (Math.abs(camera.zoom - z) > 0.0005) { camera.zoom = z; camera.updateProjectionMatrix(); }

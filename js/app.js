@@ -25,6 +25,7 @@ let view = store.get('view', 'gallery');
 let sview = store.get('sview', 'line');   // collection page: 'line' (the clothesline) or 'grid'
 let lineView = null;
 let aboutView = null;
+let infoView = null;
 const lineAt = {};                         // which sheet was in the middle when a piece was opened
 
 const money = (gbp) => {
@@ -144,22 +145,28 @@ const pages = {
     <tbody>${data.works.map((w) => `<tr data-href="#/work/${w.id}"><td><img src="${thumb(w)}" alt="" loading="lazy"></td>
       <td><a class="serif" href="#/work/${w.id}">${esc(w.title)}</a></td><td class="serif it">${esc(seriesOf(w.series).title)}</td>
       <td class="serif">${esc(data.artist)}</td>${PORTFOLIO ? "" : `<td class="mono">${money(P.base)}</td>`}</tr>`).join('')}</tbody></table></div>`,
-  exhibitions: () => `<div class="wrap"><h1>Exhibitions</h1><p class="lead serif">Four rooms, always open. Walk into any of them.</p>
+  exhibitions: () => `<div class="wrap"><h1>Exhibitions</h1><p class="lead serif">${['', 'One room', 'Two rooms', 'Three rooms', 'Four rooms', 'Five rooms', 'Six rooms'][data.series.length] || `${data.series.length} rooms`}, always open. Walk into any of them.</p>
     <div class="rooms">${data.series.map((s) => `<article><a href="#/series/${s.id}"><img src="${thumb(worksIn(s.id)[0])}" alt=""></a>
       <h2>${esc(s.title)}</h2><p class="serif it">${esc(s.short)}</p>
       <p><button class="mono link" data-walk="${s.id}">Walk to it in the gallery →</button></p></article>`).join('')}</div></div>`,
   info: () => `<div class="about2">
-    <section class="a-hero"><h1 class="a-name"><span>“Ìtàn”</span><span>Tobi Bello</span></h1>
-      <div class="a-stage" id="aboutStage"><img src="${data.about.photo}" alt="${esc(data.artist)}"></div></section>
-    <div class="a-body">
-      <p class="lead serif">${esc(data.artist)}, visual artist and photographer in Manchester, UK.</p>
-      ${data.about.story.map((p) => `<p class="serif">${esc(p)}</p>`).join('')}
-      <div class="a-social"><span class="mono">Follow the work</span>
-        <a href="${data.instagram}" target="_blank" rel="noopener" aria-label="Instagram, @itan.archive"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" class="dot"/></svg></a>
-        <a href="#/" aria-label="Walk the gallery"><svg viewBox="0 0 24 24"><path d="M4 20V10a8 8 0 0 1 16 0v10M9 20v-8a3 3 0 0 1 6 0v8"/></svg></a></div>
-      <h2 class="a-sel mono">Selected projects</h2>
-      <ul class="a-list">${data.series.map((s, i) => `<li><a href="#/series/${s.id}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${esc(s.title)}</b><i class="serif">${esc(s.short || s.subtitle)}</i><img src="${thumb(worksIn(s.id)[0])}" alt=""></a></li>`).join('')}</ul>
-    </div></div>`,
+    <section class="a-story">
+      <div class="a-veil-wrap" aria-hidden="true"><div class="a-veil"><span>“Ìtàn”</span></div></div>
+      <div class="a-pin"><h1 class="a-name"><span class="a-nick">“Ìtàn”</span> <span class="a-first">Tobi</span> <span class="a-last">Bello</span></h1>
+        <div class="a-stage" id="aboutStage"><img src="${data.about.photo}" alt="${esc(data.artist)}"></div></div>
+      <div class="a-body">
+        <p class="lead serif">${esc(data.artist)}, visual artist and photographer in Manchester, UK.</p>
+        ${data.about.story.map((p) => `<p class="serif">${esc(p)}</p>`).join('')}
+        <div class="a-social"><span class="mono">Follow the work</span>
+          <a href="${data.instagram}" target="_blank" rel="noopener" aria-label="Instagram, @itan.archive"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" class="dot"/></svg></a>
+          <a href="#/" aria-label="Walk the gallery"><svg viewBox="0 0 24 24"><path d="M4 20V10a8 8 0 0 1 16 0v10M9 20v-8a3 3 0 0 1 6 0v8"/></svg></a></div>
+      </div>
+    </section>
+    <section class="a-projects"><h2>Selected projects</h2>
+      <div class="ring-scene"><div class="ring">${data.series.map((s) => { const src = thumb(worksIn(s.id)[0]); return `<a class="panel" href="#/series/${s.id}" data-title="${esc(s.title)}" aria-label="${esc(s.title)}" draggable="false"><img src="${src}" alt="" draggable="false"><img class="back" src="${src}" alt="" draggable="false"><i></i></a>`; }).join('')}</div></div>
+      <div class="ring-nav"><button class="ring-prev" aria-label="Previous project">←</button><span class="ring-name serif" aria-live="polite"></span><button class="ring-next" aria-label="Next project">→</button></div>
+      <a class="mono link ring-open" href="#/series/${data.series[0].id}">View project</a>
+    </section></div>`,
   ar: (id) => {
     const [, , , size = 'a3', frame = 'none'] = location.hash.split('/');
     const w = workOf(id);
@@ -352,6 +359,8 @@ function route() {
   $$('nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#/' + name));
   if (home) {
     $('#page').innerHTML = '';
+    infoView?.destroy();
+    infoView = null;
     showView(view);
     if (pendingSeries && gallery) { gallery.focusSeries(pendingSeries); pendingSeries = null; }
   } else {
@@ -360,12 +369,18 @@ function route() {
     lineView = null;
     aboutView?.destroy();
     aboutView = null;
+    infoView?.destroy();
+    infoView = null;
     $('#page').classList.remove('line-mode');
     const work = name === 'work' && workOf(id);
     if (name === 'series' && seriesOf(id) && sview === 'line') renderLine(seriesOf(id));
     else $('#page').innerHTML = work ? workPage(work) : (pages[name] || pages.shop)(id);
     syncChoice();
     if (name === 'info') {
+      import('./covers.js').then(({ mountInfo }) => {
+        const root = $('#page .about2');
+        if (root && !infoView) infoView = mountInfo(root);
+      });
       import('./about.js').then(({ mountAbout }) => mountAbout($('#aboutStage'), data.about.photo))
         .then((v) => { if (location.hash.startsWith('#/info')) { aboutView = v; $('#aboutStage').classList.add('live'); } else v.destroy(); })
         .catch(() => {});
